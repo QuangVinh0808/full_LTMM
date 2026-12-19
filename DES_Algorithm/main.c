@@ -2,6 +2,7 @@
 #include "Inc/IP.h"
 #include "Inc/PC1.h"
 #include "Inc/printState.h"
+#include "Inc/keySchedule.h"
 
 using namespace std;
 
@@ -65,6 +66,45 @@ int main() {
     }
 
     cout << "PASS: PC-1." << endl;
+        // Sinh va in 16 khoa vong.
+    unsigned char roundKeys[16][48];
 
+    generateRoundKeys(key, roundKeys);
+
+    cout << endl << "Cac khoa vong:" << endl;
+
+    for (int round = 0; round < 16; round++) {
+        cout << "K" << round + 1 << ": ";
+        printState(roundKeys[round], 48);
+    }
+
+    // Ket qua cho khoa 0123456789AB4DEF.
+    unsigned char expectedKey1[6] = {
+        0x03, 0x02, 0x67, 0x9b, 0x49, 0xa5
+    };
+
+    unsigned char expectedKey16[6] = {
+        0xca, 0x3d, 0x02, 0xb8, 0x70, 0x32
+    };
+
+    // Kiem tra khoa vong dau va vong cuoi.
+    for (int i = 0; i < 48; i++) {
+        int expectedBit1 =
+            (expectedKey1[i / 8] >> (7 - i % 8)) & 1;
+
+        int expectedBit16 =
+            (expectedKey16[i / 8] >> (7 - i % 8)) & 1;
+
+        if (roundKeys[0][i] != expectedBit1) {
+            cout << "FAIL: K1 sai tai bit " << i << endl;
+            return 1;
+        }
+
+        if (roundKeys[15][i] != expectedBit16) {
+            cout << "FAIL: K16 sai tai bit " << i << endl;
+            return 1;
+        }
+    }
+    cout << "PASS: K1 va K16." << endl;
     return 0;
 }
